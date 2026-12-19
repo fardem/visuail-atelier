@@ -58,6 +58,14 @@ def test_summary_counts_and_previews(settings, db):
     )
 
 
+def test_summary_counts_every_folder_whatever_the_library_shows(settings, db):
+    project = create_project(settings, "Film")
+    add(project, "References/a.png", 100)
+    add(project, "Assets/b.png", 200)
+    db.set_setting("ui.library_folders", ["References"])
+    assert project_summary(settings, db, "Film").image_count == 2
+
+
 def test_last_activity_is_the_newest_image_without_jobs(settings, db):
     project = create_project(settings, "Film")
     add(project, "Images/a.png", 100)

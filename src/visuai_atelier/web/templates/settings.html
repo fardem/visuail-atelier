@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon_up, icon_down, icon_grip %}
 {% block title %}{{ t('nav.settings') }} – {{ t('app.name') }}{% endblock %}
 {% block main_class %} is-narrow{% endblock %}
 {% block content %}
@@ -77,6 +78,21 @@
     <p class="muted" id="folders-hint">{{ t('settings.template.hint', references=references_folder, images=images_folder) }}</p>
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">{{ t('settings.template.save') }}</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" id="library-folders">
+  <h2>{{ t('settings.library.title') }}</h2>
+  {% if library_saved %}<p class="notice is-ok" role="status">{{ t('settings.library.saved') }}</p>{% endif %}
+  <form method="post" action="/settings/library-folders" class="template-form">
+    <ol class="folder-order" aria-describedby="library-folders-hint">
+      {% for name, ticked in library_rows %}<li><span class="folder-grip">{{ icon_grip() }}</span><label class="check"><input type="checkbox" name="folders" value="{{ name }}"{% if ticked %} checked{% endif %}>{{ name }}</label><button type="button" class="icon-btn" data-move="-1" aria-label="{{ t('settings.library.up') }}: {{ name }}" title="{{ t('settings.library.up') }}"{% if loop.first %} disabled{% endif %}>{{ icon_up() }}</button><button type="button" class="icon-btn" data-move="1" aria-label="{{ t('settings.library.down') }}: {{ name }}" title="{{ t('settings.library.down') }}"{% if loop.last %} disabled{% endif %}>{{ icon_down() }}</button></li>
+      {% endfor %}
+    </ol>
+    <p class="muted" id="library-folders-hint">{{ t('settings.library.hint', references=references_folder, images=images_folder) }}</p>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ t('settings.library.save') }}</button>
     </div>
   </form>
 </section>

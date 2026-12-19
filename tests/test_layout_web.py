@@ -239,6 +239,6 @@ def test_settings_cards_stand_in_two_columns(web_film):
     assert len(parts) == 3
     left, right = parts[1], parts[2][:parts[2].index('id="access-log"')]
     card = r'<section class="card" id="([^"]+)"'
-    assert re.findall(card, left) == ["reapi", "account", "folder-template"]
+    assert re.findall(card, left) == ["reapi", "account", "folder-template", "library-folders"]
     assert re.findall(card, right) == ["server", "handover-test"]
     assert '<section class="card wide" id="access-log">' in parts[2]

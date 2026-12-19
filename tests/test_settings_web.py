@@ -295,6 +295,49 @@ def test_invalid_folder_template_names_the_line(client):
     assert client.app.state.db.get_setting("ui.folder_template") is None
 
 
+def library_card(page: str) -> str:
+    card = page[page.index('<section class="card" id="library-folders">'):]
+    return card[:card.index("</section>")]
+
+
+def library_rows(page: str) -> list[tuple[str, str]]:
+    return re.findall(r'<input type="checkbox" name="folders" value="([^"]+)"( checked)?>', library_card(page))
+
+
+def test_library_folders_card_lists_the_folders_unticked(client, settings):
+    (create_project(settings, "Film") / "Assets").mkdir()
+    page = client.get("/settings").text
+    assert library_rows(page) == [("References", ""), ("Images", ""), ("Assets", "")]
+    assert 'action="/settings/library-folders"' in library_card(page)
+
+
+def test_library_folder_arrows_stop_at_the_ends(client, settings):
+    (create_project(settings, "Film") / "Assets").mkdir()
+    card = library_card(client.get("/settings").text)
+    assert 'data-move="-1" aria-label="Move up: References" title="Move up" disabled>' in card
+    assert 'data-move="1" aria-label="Move down: References" title="Move down">' in card
+    assert 'data-move="-1" aria-label="Move up: Assets" title="Move up">' in card
+    assert 'data-move="1" aria-label="Move down: Assets" title="Move down" disabled>' in card
+
+
+def test_save_library_folders(client, settings):
+    (create_project(settings, "Film") / "Assets").mkdir()
+    response = client.post("/settings/library-folders", data={"folders": ["Assets", "assets", "References", "Inbox", "_x"]},
+                           follow_redirects=False)
+    assert response.status_code == 303
+    assert client.app.state.db.get_setting("ui.library_folders") == ["Assets", "References"]
+    page = client.get(response.headers["location"]).text
+    assert "Library folders saved." in page
+    assert library_rows(page) == [("Assets", " checked"), ("References", " checked"), ("Images", "")]
+
+
+def test_save_no_library_folders_shows_all(client, settings):
+    client.app.state.db.set_setting("ui.library_folders", ["Images"])
+    response = client.post("/settings/library-folders", data={}, follow_redirects=False)
+    assert response.status_code == 303
+    assert client.app.state.db.get_setting("ui.library_folders") == []
+
+
 def test_folder_template_card_follows_the_configured_folders(tmp_path, clock):
     with signed_in(create_app(make_settings(tmp_path, folder_images="Bilder"), clock)) as client:
         shown = template_field(client.get("/settings").text)

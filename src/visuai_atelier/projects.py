@@ -152,7 +152,7 @@ def folder_template(db: Database, settings: Settings) -> list[str]:
 
 
 def parse_folder_template(text: str, settings: Settings) -> list[str]:
-    """Paths below the references or images folder, one per line; blank and repeated lines are dropped, and a folder
+    """Folder paths in a project, one per line, not in the inbox; blank and repeated lines are dropped, and a folder
     keeps its first spelling (SMB ignores case). UserError names the first line that cannot be used."""
     spelling = {top.casefold(): top for top in (settings.folder_references, settings.folder_images)}
     paths: list[str] = []
@@ -161,7 +161,7 @@ def parse_folder_template(text: str, settings: Settings) -> list[str]:
         if not rel:
             continue
         parts = rel.split("/")
-        if parts[0].casefold() not in spelling or not all(_is_valid(part) for part in parts):
+        if parts[0].casefold() == settings.folder_inbox.casefold() or not all(_is_valid(part) for part in parts):
             raise UserError(f"folder template line {number} is not usable", "template.error.line", line=number,
                             path=line.strip())
         path = ""

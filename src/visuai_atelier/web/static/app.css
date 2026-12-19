@@ -3840,6 +3840,83 @@ body:has(.selection-bar:not([hidden])) .toasts {
   font-size: 13px;
 }
 
+/* ---- Folder order (Settings, Library on Generate): settings.js moves the rows ---- */
+.folder-order {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder-order li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.folder-order li:hover {
+  background: var(--bg-hover);
+}
+
+.folder-order li.dragging {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lift);
+}
+
+.folder-grip {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+.folder-grip svg {
+  width: 16px;
+  height: 16px;
+}
+
+.folder-order label.check {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 400 13px/1.6 var(--font-mono);
+  cursor: inherit;
+}
+
+.folder-order .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.folder-order .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.folder-order .icon-btn:disabled:hover {
+  background: transparent;
+}
+
+body.row-dragging,
+body.row-dragging * {
+  cursor: grabbing;
+}
+
+@media (hover: none) {
+  .folder-order .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .template-form .field-error {
   color: var(--status-danger);
 }

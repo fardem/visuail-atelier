@@ -337,6 +337,10 @@ def test_natural_key_orders_numbers_by_value():
         "F1_v2.png", "F1_v10.png", "f2_v1.png", "F10_v1.png"]
 
 
+def test_natural_key_takes_superscript_digits_as_text():
+    assert sorted(["Take 2²", "Take 2"], key=natural_key) == ["Take 2", "Take 2²"]
+
+
 def test_tree_rejects_escape(project):
     with pytest.raises(NotFound):
         list_tree(project, "../..", "name")

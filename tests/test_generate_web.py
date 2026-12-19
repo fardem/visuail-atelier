@@ -1428,6 +1428,24 @@ def test_library_tabs_and_tiles(web):
 # --- library pages, sorting and filter ------------------------------------------------------------
 
 
+def test_library_shows_a_folder_made_outside_the_atelier(web):
+    (web.project / "Assets").mkdir()
+    (web.project / "Assets" / "logo.png").write_bytes(png_bytes())
+    library = library_part(web)
+    assert "Assets/logo.png" in library_paths(library)
+    assert "Assets" in radio_values(library, "library-folder")
+    assert library_paths(library_part(web, folder="Assets")) == ["Assets/logo.png"]
+
+
+def test_library_shows_only_the_folders_chosen_in_the_settings(web):
+    (web.project / "Assets").mkdir()
+    (web.project / "Assets" / "logo.png").write_bytes(png_bytes())
+    web.app.state.db.set_setting("ui.library_folders", ["Assets"])
+    library = library_part(web)
+    assert library_paths(library) == ["Assets/logo.png"]
+    assert radio_values(library, "library-folder") == ["", "Assets"]
+
+
 def test_library_route_returns_only_the_library(web):
     html = library_part(web)
     assert html.lstrip().startswith('<aside class="library card"') and html.rstrip().endswith("</aside>")

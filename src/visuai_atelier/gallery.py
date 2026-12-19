@@ -93,7 +93,7 @@ class TreeView:
 
 def natural_key(name: str) -> tuple[tuple[int, int | str], ...]:
     """Sort key without case, numbers by value: F2 before F10."""
-    return tuple((1, int(part)) if part.isdigit() else (0, part) for part in re.split(r"(\d+)", name.casefold()))
+    return tuple((1, int(part)) if part.isdecimal() else (0, part) for part in re.split(r"(\d+)", name.casefold()))
 
 
 class Sortable(Protocol):

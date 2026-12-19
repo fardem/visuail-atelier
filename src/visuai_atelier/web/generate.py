@@ -17,7 +17,7 @@ from ..errors import UserError
 from ..fileops import place_without_overwrite
 from ..gallery import SORTS
 from ..jobs import ACTIVE, FINAL, FormAlreadySent, JobRequest, JobService, partly_failed
-from ..library import filter_library, library_folders, library_lists
+from ..library import chosen_folders, filter_library, library_folders, library_lists
 from ..models import GenerationSpec, get_adapter
 from ..models import catalog
 from ..models.catalog import DEFAULT_MODEL, Choice, model_by_key, model_key_for, resolve_choice
@@ -149,7 +149,7 @@ def library_context(request: Request, name: str, project: Path, view: str, folde
     sort = db.get_setting("ui.library_sort")
     sort = sort if sort in SORTS else SORTS[0]
     view = view if view in LIBRARY_VIEWS else LIBRARY_VIEWS[0]
-    refs, recent = library_lists(settings, project, sort)
+    refs, recent = library_lists(settings, project, sort, folders=chosen_folders(db))
     folders = library_folders(refs)
     folder = folder if folder in dict(folders) else ""
     found = filter_library(refs if view == "refs" else recent, folder, query)

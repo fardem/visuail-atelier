@@ -291,8 +291,8 @@ def test_template_follows_the_configured_folders(tmp_path, db):
     assert folder_template(db, settings) == [
         "References/Characters", "References/Locations", "References/Sheets", "Bilder/Startframes",
         "Bilder/Scenes/Intro", "Bilder/Scenes/Verse_1", "Bilder/Scenes/Chorus"]
-    db.set_setting("ui.folder_template", ["Images/Shots", "Bilder/shots", "Pictures/Old", "References/Props"])
-    assert folder_template(db, settings) == ["Bilder/Shots", "References/Props"]
+    db.set_setting("ui.folder_template", ["Images/Shots", "Bilder/shots", "Pictures/Old", "Inbox/x", "References/Props"])
+    assert folder_template(db, settings) == ["Bilder/Shots", "Pictures/Old", "References/Props"]
 
 
 def test_parse_template_skips_blank_and_duplicate_lines(settings):
@@ -304,7 +304,12 @@ def test_parse_template_keeps_the_first_spelling(settings):
     assert parse_folder_template(text, settings) == ["Images/Scenes/Intro", "Images/Scenes/Chorus", "References/x"]
 
 
-@pytest.mark.parametrize("line", ["../x", "Images/_geheim", "Inbox/x", "Other/x", "Images/a:b"])
+def test_parse_template_takes_any_top_folder(settings):
+    assert parse_folder_template("Assets/Characters\nassets/Props\nAssets", settings) == [
+        "Assets/Characters", "Assets/Props", "Assets"]
+
+
+@pytest.mark.parametrize("line", ["../x", "Images/_geheim", "Inbox/x", "inbox", "_x/y", "Images/a:b"])
 def test_parse_template_refuses(settings, line):
     with pytest.raises(UserError) as refused:
         parse_folder_template(line, settings)
@@ -439,13 +444,13 @@ def test_dialog_without_a_template_has_no_box(client):
 
 
 def test_template_line_that_no_longer_fits_is_neither_shown_nor_created(client, settings):
-    client.app.state.db.set_setting("ui.folder_template", ["Pictures/Old", "References/Props"])
+    client.app.state.db.set_setting("ui.folder_template", ["Inbox/Old", "References/Props"])
     dialog = re.search(r'<dialog id="new-project".*?</dialog>', client.get("/projects").text, re.S).group(0)
     assert re.findall(r"<li>(.*?)</li>", dialog) == ["References/Props"]
     client.post("/projects", data={"name": "Film", "template": "1"})
     project = settings.base_dir / "Film"
     assert (project / "References" / "Props").is_dir()
-    assert not (project / "Pictures").exists()
+    assert not (project / "Inbox" / "Old").exists()
 
 
 def test_new_project_uses_the_configured_folders(tmp_path, clock):
